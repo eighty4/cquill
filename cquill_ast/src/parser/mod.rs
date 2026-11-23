@@ -2,23 +2,32 @@ mod iter;
 mod statements;
 
 #[cfg(test)]
+mod parser_test;
+
+#[cfg(test)]
 mod testing;
 
 use crate::ast::*;
 use crate::lex::*;
-use crate::parser::iter::pop_next;
-use crate::parser::iter::pop_next_if;
-use crate::parser::iter::pop_next_match;
+use crate::parser::iter::*;
 use crate::parser::statements::*;
 use TokenName::*;
-use std::iter::Peekable;
-use std::slice::Iter;
-use std::sync::Arc;
+use std::{
+    iter::{Peekable, from_fn},
+    range::RangeInclusive,
+    slice::Iter,
+    sync::Arc,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ParseError {
-    #[error("invalid cql encountered")]
-    InvalidCql,
+    #[error("parse error: {0}")]
+    InvalidCql(String),
+    #[error("a parsed and valid statement was unterminated")]
+    UnterminatedStatement {
+        statement: Box<CqlStatement>,
+        remainder: String,
+    },
 }
 
 pub type ParseResult<T> = Result<T, ParseError>;
@@ -29,13 +38,47 @@ pub fn parse_cql(cql: String) -> ParseResult<Vec<CqlStatement>> {
     let mut iter = tokens.iter().peekable();
     let mut result = Vec::new();
     while iter.peek().is_some() {
-        result.push(parse_statement(&cql, &mut iter)?);
-        while pop_next_if(&mut iter, Semicolon).is_some() {}
+        let statement = parse_statement(&cql, &mut iter)?;
+        if !consume_statement_terminators(&mut iter) {
+            return Err(ParseError::UnterminatedStatement {
+                statement: statement.into(),
+                remainder: collect_until_statement_terminator(&mut iter, &cql),
+            });
+        }
+        result.push(statement);
     }
     if result.is_empty() {
         todo!("parse error")
     } else {
         Ok(result)
+    }
+}
+
+/// Returns false if the next token is not a semicolon and consumes all semicolons
+/// until the next non-semicolon token.
+fn consume_statement_terminators(iter: &mut Peekable<Iter<Token>>) -> bool {
+    match pop_next_if(iter, Semicolon) {
+        None => !iter.peek().is_some(),
+        Some(_) => {
+            while pop_next_if(iter, Semicolon).is_some() {}
+            true
+        }
+    }
+}
+
+fn collect_until_statement_terminator(iter: &mut Peekable<Iter<Token>>, cql: &str) -> String {
+    let range = range_until_statement_terminator(iter);
+    cql.get(range).map(String::from).unwrap_or_default()
+}
+
+fn range_until_statement_terminator(iter: &mut Peekable<Iter<Token>>) -> RangeInclusive<usize> {
+    let mut matching =
+        from_fn(|| iter.next_if(|&token| !matches!(token.name, TokenName::Semicolon)));
+    let first = matching.next().unwrap();
+    let last = matching.last().unwrap_or(first);
+    RangeInclusive {
+        start: first.range.begin(),
+        last: last.range.end(),
     }
 }
 
