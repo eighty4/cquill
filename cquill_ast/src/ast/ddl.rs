@@ -29,8 +29,12 @@ mod create_keyspace {
 
 /// https://cassandra.apache.org/doc/5.0.9/cassandra/developing/cql/ddl.html#use-statement
 mod use_keyspace {
+    use crate::ast::TokenView;
+
     #[derive(Debug, PartialEq)]
-    pub struct UseKeyspaceStatement {}
+    pub struct UseStatement {
+        pub keyspace_name: TokenView,
+    }
 }
 
 /// https://cassandra.apache.org/doc/5.0.9/cassandra/developing/cql/ddl.html#alter-keyspace-statement

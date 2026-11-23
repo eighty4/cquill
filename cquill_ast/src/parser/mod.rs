@@ -97,7 +97,7 @@ fn parse_statement(
             SelectKeyword => parse_select_statement(cql, iter).map(CqlStatement::Select),
             TruncateKeyword => parse_truncate_statement(cql, iter).map(CqlStatement::Truncate),
             UpdateKeyword => parse_update_statement(cql, iter).map(CqlStatement::Update),
-            UseKeyword => parse_use_keyspace_statement(cql, iter).map(CqlStatement::Use),
+            UseKeyword => parse_use_statement(cql, iter).map(CqlStatement::Use),
             AlterKeyword | GrantKeyword | ListKeyword | RevokeKeyword => todo!(),
             _ => todo!("parse error {:?}", token.name),
         },

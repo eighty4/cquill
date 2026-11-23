@@ -37,7 +37,7 @@ pub enum CqlStatement {
     Select(SelectStatement),
     Truncate(TruncateStatement),
     Update(UpdateStatement),
-    Use(UseKeyspaceStatement),
+    Use(UseStatement),
 }
 
 #[derive(Debug, PartialEq)]
