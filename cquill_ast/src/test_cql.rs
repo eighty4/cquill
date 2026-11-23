@@ -245,8 +245,16 @@ pub const TRUNCATE: &str = "\
 truncate big_data_table;
 ";
 
+pub const TRUNCATE_EXPLICIT_KEYSPACE: &str = "\
+truncate big_data_keyspace.big_data_table;
+";
+
 pub const TRUNCATE_TABLE: &str = "\
 truncate table big_data_table;
+";
+
+pub const TRUNCATE_TABLE_EXPLICIT_KEYSPACE: &str = "\
+truncate table big_data_keyspace.big_data_table;
 ";
 
 // https://cassandra.apache.org/doc/stable/cassandra/cql/dml.html#select-statement

@@ -5,7 +5,7 @@ pub use create_keyspace::*;
 pub use create_table::*;
 pub use drop_keyspace::*;
 pub use drop_table::*;
-// pub use truncate_table::*;
+pub use truncate_table::*;
 
 /// https://cassandra.apache.org/doc/5.0.9/cassandra/developing/cql/ddl.html#create-keyspace-statement
 mod create_keyspace {
@@ -154,4 +154,12 @@ mod drop_table {
 }
 
 /// https://cassandra.apache.org/doc/5.0.9/cassandra/developing/cql/ddl.html#truncate-statement
-mod truncate_table {}
+mod truncate_table {
+    use crate::ast::TokenView;
+
+    #[derive(Debug, PartialEq)]
+    pub struct TruncateStatement {
+        pub table_name: TokenView,
+        pub keyspace_name: Option<TokenView>,
+    }
+}

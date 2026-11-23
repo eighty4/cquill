@@ -52,6 +52,7 @@ fn parse_statement(
             DropKeyword => parse_drop_statement(cql, iter).map(CqlStatement::Drop),
             InsertKeyword => parse_insert_statement(cql, iter).map(CqlStatement::Insert),
             SelectKeyword => parse_select_statement(cql, iter).map(CqlStatement::Select),
+            TruncateKeyword => parse_truncate_statement(cql, iter).map(CqlStatement::Truncate),
             UpdateKeyword => parse_update_statement(cql, iter).map(CqlStatement::Update),
             UseKeyword => parse_use_keyspace_statement(cql, iter).map(CqlStatement::Use),
             AlterKeyword | GrantKeyword | ListKeyword | RevokeKeyword => todo!(),

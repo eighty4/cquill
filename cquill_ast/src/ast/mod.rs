@@ -35,6 +35,7 @@ pub enum CqlStatement {
     List(ListStatement),
     Revoke(RevokeStatement),
     Select(SelectStatement),
+    Truncate(TruncateStatement),
     Update(UpdateStatement),
     Use(UseKeyspaceStatement),
 }

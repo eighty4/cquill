@@ -1,8 +1,10 @@
 mod create_keyspace;
 mod create_table;
+mod truncate;
 
 pub use create_keyspace::*;
 pub use create_table::*;
+pub use truncate::*;
 
 use crate::ast::*;
 use crate::lex::Token;
@@ -23,6 +25,9 @@ mod drop_keyspace_test;
 
 #[cfg(test)]
 mod drop_table_test;
+
+#[cfg(test)]
+mod truncate_test;
 
 /// https://cassandra.apache.org/doc/5.0.9/cassandra/developing/cql/ddl.html#drop-keyspace-statement
 pub fn parse_drop_keyspace_statement(
